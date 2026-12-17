@@ -1,6 +1,6 @@
 <?php
 
-use PHPUnit_Framework_TestCase as PHPUnit;
+use PHPUnit\Framework\TestCase as PHPUnit;
 use Esensi\Core\Models\Collection;
 
 /**
@@ -9,10 +9,16 @@ use Esensi\Core\Models\Collection;
  */
 class CollectionTest extends PHPUnit {
 
+    private string $multipleString;
+    private array $expectedMultipleStringArray;
+    private array $array;
+    private array $skippedInputs;
+    private string $skippedInputs2;
+
     /**
      * Setup and prepare for the tests.
      */
-    public function setUp()
+    public function setUp(): void
     {
         $this->multipleString = ',1,2,3,4,5,0,';
         $this->expectedMultipleStringArray = ['1', '2', '3', '4', '5', '0'];
@@ -23,10 +29,7 @@ class CollectionTest extends PHPUnit {
         $this->skippedInputs2 = ' ,    ,';
     }
 
-    /**
-     * @test that parseMixed() returns a collection for a single value.
-     */
-    public function parseMixedReturnsCollectionForSingleValue()
+    public function testParseMixedReturnsCollectionForSingleValue()
     {
         foreach ($this->array as $elem) {
             $collection = Collection::parseMixed($elem);
@@ -35,50 +38,35 @@ class CollectionTest extends PHPUnit {
         }
     }
 
-    /**
-     * @test that parseMixed() returns a collection from a delimited string.
-     */
-    public function parseMixedReturnsCollectionForDelimitedString()
+    public function testParseMixedReturnsCollectionForDelimitedString()
     {
         $collection = Collection::parseMixed($this->multipleString);
         $this->assertInstanceOf('Esensi\Core\Models\Collection', $collection);
         $this->assertEquals($this->expectedMultipleStringArray, $collection->all());
     }
 
-    /**
-     * @test that parseMixed() returns a collection for an array.
-     */
-    public function parseMixedReturnsCollectionForArray()
+    public function testParseMixedReturnsCollectionForArray()
     {
         $collection = Collection::parseMixed($this->array);
         $this->assertInstanceOf('Esensi\Core\Models\Collection', $collection);
         $this->assertEquals($this->array, $collection->all());
     }
 
-    /**
-     * @test that parseMixed() returns an empty collection for an empty value.
-     */
-    public function parseMixedReturnsEmptyCollectionForEmptyValue()
+    public function testParseMixedReturnsEmptyCollectionForEmptyValue()
     {
         $collection = Collection::parseMixed('');
         $this->assertInstanceOf('Esensi\Core\Models\Collection', $collection);
         $this->assertTrue($collection->isEmpty());
     }
 
-    /**
-     * @test that parseMixed() returns an empty collection for an empty array.
-     */
-    public function parseMixedReturnsEmptyCollectionForEmptyArray()
+    public function testParseMixedReturnsEmptyCollectionForEmptyArray()
     {
         $collection = Collection::parseMixed([]);
         $this->assertInstanceOf('Esensi\Core\Models\Collection', $collection);
         $this->assertTrue($collection->isEmpty());
     }
 
-    /**
-     * @test that parseMixed() return a collection while ignoring empty values.
-     */
-    public function parseMixedIgnoresEmptyValues()
+    public function testParseMixedIgnoresEmptyValues()
     {
         $collection = Collection::parseMixed($this->skippedInputs);
         $this->assertInstanceOf('Esensi\Core\Models\Collection', $collection);
